@@ -1,0 +1,38 @@
+name: Generate Static HTML (Test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url_to_get_static_html:
+        description: "URL to get static HTML"
+        required: false
+        default: ""
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show input
+        run: |
+          echo "Input URL: ${{ inputs.url_to_get_static_html }}"
+
+      - name: Generate a sample HTML
+        run: |
+          mkdir -p dist
+          cat > dist/index.html <<'EOF'
+          <!doctype html>
+          <html>
+            <head><meta charset="utf-8"><title>Test</title></head>
+            <body>
+              <h1>Hello from GitHub Actions</h1>
+              <p>Generated at: </p>
+            </body>
+          </html>
+          EOF
+          date -u +"%Y-%m-%dT%H:%M:%SZ" >> dist/index.html
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-html
+          path: dist
